@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-lukas-gys",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/pagina.mjs && esbuild src/main.js --bundle --splitting --format=esm --minify --target=es2022 --outdir=assets --entry-names=[name] --chunk-names=[name]"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}
