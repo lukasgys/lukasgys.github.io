@@ -1,6 +1,6 @@
 # Portfolio van Lukas Gys
 
-Elke ronde beter: mijn portfolio als kartcircuit. Scroll omhoog boven het circuit, kies een project langs de baan of rij zelf een ronde.
+Mijn portfolio, met een kartcircuit in 3D. Scroll tot je boven het circuit hangt, kies een project langs de baan of rij zelf een ronde.
 
 - **Live:** https://r1075032.github.io/
 - **Ontwerpen en wireframes:** [Figma](https://www.figma.com/design/humpluMSmWidmJHkqiQh7j)
@@ -8,9 +8,9 @@ Elke ronde beter: mijn portfolio als kartcircuit. Scroll omhoog boven het circui
 
 ## Hoe het werkt
 
-- `src/track.js` berekent het circuit, een G van Gys, met de ideale lijn en de remzones.
+- `src/track.js` berekent het circuit, met de ideale lijn en de remzones.
 - `src/world.js` tekent het circuit in 3D met Three.js: de kart, de atleet, de Sint-Romboutstoren en het rijden zelf.
-- `src/figuur.js` en `src/body.ts` tekenen het figuur dat de front lever leert. De code komt uit mijn app [Summer Body](https://github.com/r1075032/Summerbody).
+- `blender/` bevat de scripts waarmee ik de kart, de piloot, de atleet, de bomen en de front lever-beelden maak in Blender.
 - `src/main.js` regelt het scrollen, de lagen en de schuiven.
 - `src/pagina.mjs` schrijft `index.html`.
 
