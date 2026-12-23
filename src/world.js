@@ -239,7 +239,7 @@ export async function createWorld(el, { reduced = false, images = [], base = '',
     const a = kart.angle - kart.drift * 0.7; kart.x += Math.sin(a) * kart.speed * dt; kart.z += Math.cos(a) * kart.speed * dt;
     const n = nearest(kart.x, kart.z, kart.i); let step = n.i - kart.i; if (step > N / 2) step -= N; if (step < -N / 2) step += N;
     const before = lap.done; lap.done += step; kart.i = n.i; kart.along = n.i; kart.side = n.side;
-    const max = half + 3.1; if (Math.abs(n.side) > max) { const p = point(n.i), push = Math.abs(n.side) - max; kart.x -= p.nx * Math.sign(n.side) * push; kart.z -= p.nz * Math.sign(n.side) * push; kart.speed *= Math.exp(-3 * dt); const along = Math.atan2(p.tx, p.tz); kart.angle = damp(kart.angle, turnTo(kart.angle, along), 2.5, dt); }
+    const max = half + 3.1; kart.wall = Math.abs(n.side) > max; if (Math.abs(n.side) > max) { const p = point(n.i), push = Math.abs(n.side) - max; kart.x -= p.nx * Math.sign(n.side) * push; kart.z -= p.nz * Math.sign(n.side) * push; kart.speed *= Math.exp(-3 * dt); const along = Math.atan2(p.tx, p.tz); kart.angle = damp(kart.angle, turnTo(kart.angle, along), 2.5, dt); }
     if (go) lap.time += dt;
     if (before < 0 && lap.done >= 0 && !lap.on) { lap.on = true; lap.time = 0; }
     if (lap.on && lap.done >= N) { onLap(lap.time); lap.done -= N; lap.time = 0; }
@@ -291,7 +291,7 @@ export async function createWorld(el, { reduced = false, images = [], base = '',
 
   const tmp = new Vector3(), api = {
     input, pointer, lap,
-    get kart() { return kart; }, get mode() { return mode; }, get started() { return go; },
+    get kart() { return kart; }, get mode() { return mode; }, get started() { return go; }, half,
     resize() { width = el.clientWidth || 1; height = el.clientHeight || 1; renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 1.75)); renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); },
     scroll(v) { scroll = v; },
     start() { if (reduced) { go = true; return; } lights = 0; },

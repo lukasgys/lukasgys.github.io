@@ -1,3 +1,4 @@
+import { createSound } from './geluid.js';
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -48,8 +49,8 @@ async function loadWorld() {
   world = await createWorld(canvas, {
     reduced: calm,
     images: $$('.panel').map((p) => p.dataset.beeld),
-    onLights(n) { lamps.forEach((l, i) => l.classList.toggle('on', i % 5 < n)); if (n === 0) { root.classList.add('go'); if (driving()) say('Rijden maar!'); } },
-    onLap(t) { const old = store.get('ronde'); if (!old || t < old) { store.set('ronde', t); say(old ? `Nieuw record, ${(old - t).toFixed(2)} s sneller!` : `Je eerste ronde: ${time(t)}`); } else say(`${time(t)}. Nog ${(t - old).toFixed(2)} s te traag.`); showLap(); },
+    onLights(n) { lamps.forEach((l, i) => l.classList.toggle('on', i % 5 < n)); if (driving()) sound?.light(n); if (n === 0) { root.classList.add('go'); if (driving()) say('Rijden maar!'); } },
+    onLap(t) { const old = store.get('ronde'); sound?.lap(!old || t < old); if (!old || t < old) { store.set('ronde', t); say(old ? `Nieuw record, ${(old - t).toFixed(2)} s sneller!` : `Je eerste ronde: ${time(t)}`); } else say(`${time(t)}. Nog ${(t - old).toFixed(2)} s te traag.`); showLap(); },
   });
   root.classList.add('world');
   return world;
@@ -96,7 +97,7 @@ function paint() {
 }
 function pinned() {
   if (world && root.classList.contains('above') && !driving()) pins.forEach((a, i) => { const [x, y] = world.spot(i); a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; a.classList.toggle('left', x > innerWidth - 150); });
-  if (driving()) { const { lap } = world; clockEl.textContent = lap.on ? time(lap.time) : '0:00.00'; }
+  if (driving()) { const { lap } = world; clockEl.textContent = lap.on ? time(lap.time) : '0:00.00'; hear(); }
 }
 let queued = false; const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(); if (calm) pinned(); }); } };
 addEventListener('scroll', later, { passive: true });
@@ -104,24 +105,42 @@ addEventListener('resize', () => { measure(); later(); });
 (function loop() { if (onScreen && !calm || driving()) pinned(); requestAnimationFrame(loop); })();
 paint();
 new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (!calm) world?.run(onScreen); }).observe(hero);
-document.addEventListener('visibilitychange', () => { if (!calm || driving()) world?.run(!document.hidden && onScreen); });
+document.addEventListener('visibilitychange', () => { if (driving()) wake(!document.hidden); if (!calm || driving()) world?.run(!document.hidden && onScreen); });
 if (matchMedia('(hover: hover)').matches && !calm) hero.addEventListener('pointermove', (e) => { if (world) { world.pointer.tx = (e.clientX / innerWidth) * 2 - 1; world.pointer.ty = (e.clientY / innerHeight) * 2 - 1; } });
+
+// Geluid tijdens het rijden
+const mute = $('.sound'); let audio = null, sound = null, heard = 0;
+const wake = (on) => { if (audio) (on && !store.get('stil') ? audio.resume() : audio.suspend()).catch(() => {}); };
+/** Een browser laat pas geluid toe na een klik, dus dit gebeurt rechtstreeks in de klik op de knop. */
+function ears() {
+  const quiet = store.get('stil'); mute.setAttribute('aria-pressed', !quiet); mute.title = quiet ? 'Geluid aanzetten (M)' : 'Geluid uitzetten (M)';
+  if (quiet) { sound?.volume(0); setTimeout(() => { if (store.get('stil')) wake(false); }, 250); return; }
+  try { audio ??= new AudioContext({ latencyHint: 'interactive' }); wake(true); sound ??= createSound(audio); sound.volume(1); } catch (e) { console.warn(e); }
+}
+function hear() {
+  const now = performance.now(), dt = Math.min(0.1, (now - heard) / 1000); heard = now; if (!sound || audio.state !== 'running') return;
+  const { kart, input, half } = world; sound.set({ speed: kart.speed, drift: kart.drift, side: kart.side, wall: kart.wall, gas: input.gas && !input.brake, brake: input.brake, half }, dt);
+}
+const swap = () => { store.set('stil', store.get('stil') ? 0 : 1); ears(); };
+mute.addEventListener('click', swap);
 
 // Zelf rijden
 const keys = { ArrowUp: 'gas', ArrowDown: 'brake', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'gas', KeyS: 'brake', KeyA: 'left', KeyD: 'right' }, rest = $$('.top, .hero-text, .map-text, .pins, .rest, .skip');
 let back = null;
 async function drive() {
+  ears(); sound?.idle();
   back = document.activeElement; try { await build(); } catch { return; }
   scrollTo({ top: 0, behavior: 'instant' }); root.classList.add('driving', 'go'); rest.forEach((el) => { el.inert = true; }); hud.hidden = false; showLap(); measure(); world.images(); world.drive(true); world.run(true);
   say(matchMedia('(pointer: coarse)').matches ? 'Gas geven gaat vanzelf. Stuur met de knoppen.' : 'Wacht tot de lichten uitgaan'); $('.stop').focus();
 }
 function stop() {
+  sound?.volume(0); setTimeout(() => { if (!driving()) wake(false); }, 250);
   root.classList.remove('driving'); rest.forEach((el) => { el.inert = false; }); hud.hidden = true; world.drive(false); measure(); if (calm) { world.run(false); world.step(1); } paint(); back?.focus({ preventScroll: true });
 }
 for (const b of $$('.drive')) b.addEventListener('click', drive);
 $('.stop').addEventListener('click', stop);
 $('.again').addEventListener('click', () => world.grid());
-addEventListener('keydown', (e) => { if (!driving()) return; if (e.key === 'Escape') return stop(); if (e.code === 'KeyR') return world.grid(); const k = keys[e.code]; if (k) { e.preventDefault(); world.input[k] = 1; } });
+addEventListener('keydown', (e) => { if (!driving()) return; if (e.key === 'Escape') return stop(); if (e.code === 'KeyR') return world.grid(); if (e.key.toLowerCase() === 'm') return e.repeat || swap(); const k = keys[e.code]; if (k) { e.preventDefault(); world.input[k] = 1; } });
 addEventListener('keyup', (e) => { const k = keys[e.code]; if (k && world) world.input[k] = 0; });
 addEventListener('blur', () => { if (world) Object.assign(world.input, { left: 0, right: 0, gas: 0, brake: 0 }); });
 for (const b of $$('.pad button')) {
