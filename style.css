@@ -67,7 +67,7 @@ h1 span { display: block; width: max-content; }
 .pins span { position: absolute; left: 0.9rem; top: -2.9rem; white-space: nowrap; background: var(--yellow); color: var(--ink); padding: 0.55rem 0.9rem; border-radius: 0.5rem 0.5rem 0.5rem 0; transform-origin: 0 100%; transition: transform 0.2s, background 0.2s; }
 .pins a:hover span { transform: scale(1.12) rotate(-3deg); background: #fff; }
 .pins .left span { left: auto; right: 0.9rem; border-radius: 0.5rem 0.5rem 0 0.5rem; }
-.startlamps { transition: opacity 0.4s 0.25s, visibility 0s 0.7s; }
+.startlamps { transition: opacity 0.4s 1s, visibility 0s 1.4s; }
 .go .startlamps, html:not(.js) .startlamps { opacity: 0; visibility: hidden; }
 .flat .pins, .flat .drive { display: none; }
 
@@ -79,7 +79,7 @@ h1 span { display: block; width: max-content; }
 .clock .time { display: block; font-size: 2.8rem; font-variant-numeric: tabular-nums; }
 .lamps { position: absolute; left: 50%; top: 1.2rem; transform: translateX(-50%); display: flex; gap: 0.5rem; background: var(--ink); padding: 0.6rem; border-radius: 0.7rem; }
 .lamps i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #3a1520; }
-.lamps .on { background: #ff2a2a; box-shadow: 0 0 1rem #ff2a2a; }
+.lamps .on { background: #ff2a2a; box-shadow: 0 0 1rem #ff2a2a; } .lamps .green { background: #23e05c; box-shadow: 0 0 1rem #23e05c; }
 .bar2 { position: absolute; right: var(--pad); top: 1.2rem; display: flex; gap: 0.6rem; }
 .hud .sound { width: 3rem; padding: 0; display: grid; place-items: center; }
 .sound svg { width: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .sound .box { fill: currentColor; } .sound[aria-pressed=true] .off, .sound[aria-pressed=false] .on { display: none; }

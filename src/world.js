@@ -139,6 +139,7 @@ void main() { vec4 c = mix(texture2D(map, vA), texture2D(map, vB), step(.5, top)
 export async function createWorld(el, { reduced = false, images = [], base = '', onLap = () => {}, onLights = () => {} } = {}) {
   const renderer = new WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' }), small = Math.min(innerWidth, innerHeight) < 600, loader = new TextureLoader(), gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder);
   const [model3d, leaves] = await Promise.all([gltf.loadAsync(`${base}assets/kart.glb`), loader.loadAsync(`${base}images/bomen.webp`)]); leaves.colorSpace = SRGBColorSpace; leaves.anisotropy = 4;
+  model3d.scene.traverse((o) => { if (o.isMesh && o.material.name === 'uitlaat') o.visible = false; }); // elektrische kart
   const part = {}; model3d.scene.traverse((o) => { if (o.name) part[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.envMapIntensity = 1; if (o.material.map) { o.material.vertexColors = false; o.material.map.anisotropy = 8; o.material.depthWrite = false; o.material.polygonOffset = true; o.material.polygonOffsetFactor = -8; o.material.polygonOffsetUnits = -300; o.castShadow = false; } } });
   // De compressie verschuift het nulpunt van elk onderdeel: hier zet ik de draaipunten weer juist
   const pivot = (name, x, y, z) => { const o = part[name], g = new Group(); g.position.set(x, y, z); o.position.sub(g.position); g.add(o); part[name] = g; };
@@ -218,6 +219,7 @@ export async function createWorld(el, { reduced = false, images = [], base = '',
   const turnTo = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
   place(kart.along, 0); kart.angle = Math.atan2(point(kart.i).tx, point(kart.i).tz);
 
+  let green = 0; const dark = () => { green = 0; lamps.forEach((m) => m.color.set('#230a0e')); onLights(-1); };
   let slow = 0, frames = 0, real = 0, mode = 'show', scroll = 0, go = false, lights = -1, clock = 6.1, launch = 0, active = true, bright = 1, raf = 0, last = 0, width = 1, height = 1;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }, input = { left: 0, right: 0, gas: 0, brake: 0 }, lap = { time: 0, done: 0, on: false }, eye = new Vector3(), look = new Vector3(), wantEye = new Vector3(), wantLook = new Vector3(); let snap = true, fov = 38;
 
@@ -254,7 +256,8 @@ export async function createWorld(el, { reduced = false, images = [], base = '',
   }
   function draw(dt) {
     clock += dt;
-    if (lights >= 0 && !go) { launch += real || dt; const n = Math.max(0, Math.min(5, Math.floor(launch / 0.42))); if (n !== lights) { lights = n; onLights(n); } lamps.forEach((m, i) => m.color.set(i < n ? '#ff2a1c' : '#230a0e')); if (launch > 5 * 0.42 + 0.75) { go = true; lamps.forEach((m) => m.color.set('#230a0e')); onLights(0); } }
+    if (lights >= 0 && !go) { launch += real || dt; const n = Math.max(0, Math.min(5, Math.floor(launch / 0.42))); if (n !== lights) { lights = n; onLights(n); } lamps.forEach((m, i) => m.color.set(i < n ? '#ff2a1c' : '#230a0e')); if (launch > 5 * 0.42 + 0.75) { go = true; green = 1.2; lamps.forEach((m) => m.color.set('#2bff66')); onLights(0); } }
+    else if (green > 0 && (green -= real || dt) <= 0) dark();
     if (mode === 'drive') race(dt); else auto(dt);
     model.kart.position.set(kart.x, 0.02, kart.z); model.kart.rotation.y = kart.angle + kart.drift * 0.6;
     model.body.rotation.z = damp(model.body.rotation.z, kart.steer * 0.05 * Math.min(1, kart.speed / 12), 8, dt); model.body.position.y = Math.sin(clock * 47) * 0.0016 * (1 + kart.speed / 14); model.head.rotation.set(0, kart.steer * 0.4, -kart.steer * 0.12); model.wheel.quaternion.setFromAxisAngle(column, kart.steer * 0.35);
@@ -296,8 +299,8 @@ export async function createWorld(el, { reduced = false, images = [], base = '',
     scroll(v) { scroll = v; },
     start() { if (reduced) { go = true; return; } lights = 0; },
     /** Zelf rijden: opnieuw aan de start, met de lichten. */
-    drive(on) { mode = on ? 'drive' : 'show'; Object.assign(input, { left: 0, right: 0, gas: 0, brake: 0 }); snap = true; if (on) { api.grid(); } else { kart.along = kart.i; kart.side = clamp(kart.side, -3, 3); go = true; lights = -1; } },
-    grid() { kart.i = START - 7; kart.along = kart.i; kart.side = 0; place(kart.along, 0); const p = point(kart.i); kart.angle = Math.atan2(p.tx, p.tz); kart.speed = kart.steer = kart.drift = 0; go = false; lights = 0; launch = 0; Object.assign(lap, { time: 0, done: -7, on: false }); snap = true; },
+    drive(on) { mode = on ? 'drive' : 'show'; Object.assign(input, { left: 0, right: 0, gas: 0, brake: 0 }); snap = true; if (on) { api.grid(); } else { kart.along = kart.i; kart.side = clamp(kart.side, -3, 3); go = true; lights = -1; dark(); } },
+    grid() { kart.i = START - 7; kart.along = kart.i; kart.side = 0; place(kart.along, 0); const p = point(kart.i); kart.angle = Math.atan2(p.tx, p.tz); kart.speed = kart.steer = kart.drift = 0; go = false; lights = 0; launch = green = 0; Object.assign(lap, { time: 0, done: -7, on: false }); snap = true; },
     /** Waar een project op het scherm staat, voor de knoppen op de kaart. */
     spot(k) { const p = point(PLACES[k]); tmp.set(p.x, 0, p.z).project(camera); return [((tmp.x + 1) / 2) * width, ((1 - tmp.y) / 2) * height]; },
     images() { boards.forEach((b) => b.load()); },

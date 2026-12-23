@@ -49,7 +49,7 @@ async function loadWorld() {
   world = await createWorld(canvas, {
     reduced: calm,
     images: $$('.panel').map((p) => p.dataset.beeld),
-    onLights(n) { lamps.forEach((l, i) => l.classList.toggle('on', i % 5 < n)); if (driving()) sound?.light(n); if (n === 0) { root.classList.add('go'); if (driving()) say('Rijden maar!'); } },
+    onLights(n) { lamps.forEach((l, i) => { l.classList.toggle('on', i % 5 < n); l.classList.toggle('green', n === 0); }); if (n >= 0 && driving()) sound?.light(n); if (n === 0) { root.classList.add('go'); if (driving()) say('Rijden maar!'); } },
     onLap(t) { const old = store.get('ronde'); sound?.lap(!old || t < old); if (!old || t < old) { store.set('ronde', t); say(old ? `Nieuw record, ${(old - t).toFixed(2)} s sneller!` : `Je eerste ronde: ${time(t)}`); } else say(`${time(t)}. Nog ${(t - old).toFixed(2)} s te traag.`); showLap(); },
   });
   root.classList.add('world');
@@ -131,7 +131,7 @@ async function drive() {
   ears(); sound?.idle();
   back = document.activeElement; try { await build(); } catch { return; }
   scrollTo({ top: 0, behavior: 'instant' }); root.classList.add('driving', 'go'); rest.forEach((el) => { el.inert = true; }); hud.hidden = false; showLap(); measure(); world.images(); world.drive(true); world.run(true);
-  say(matchMedia('(pointer: coarse)').matches ? 'Gas geven gaat vanzelf. Stuur met de knoppen.' : 'Wacht tot de lichten uitgaan'); $('.stop').focus();
+  say(matchMedia('(pointer: coarse)').matches ? 'Gas geven gaat vanzelf. Stuur met de knoppen.' : 'Wacht op groen licht'); $('.stop').focus();
 }
 function stop() {
   sound?.volume(0); setTimeout(() => { if (!driving()) wake(false); }, 250);
