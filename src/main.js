@@ -1,5 +1,3 @@
-import { pose } from './figuur.js';
-
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -42,11 +40,12 @@ let world = null, onScreen = true;
 const showLap = () => { const b = store.get('ronde'); bestEl.textContent = b ? `Snelste ronde ${time(b)}` : 'Nog geen ronde'; };
 function driving() { return root.classList.contains('driving'); }
 
-async function build() {
-  if (world) return world;
+let loading;
+const build = () => (loading ??= loadWorld().catch((e) => { loading = null; throw e; }));
+async function loadWorld() {
   const { createWorld } = await import('./world.js');
   await document.fonts?.load('italic 900 78px "Archivo Snel"').catch(() => {});
-  world = createWorld(canvas, {
+  world = await createWorld(canvas, {
     reduced: calm,
     images: $$('.panel').map((p) => p.dataset.beeld),
     onLights(n) { lamps.forEach((l, i) => l.classList.toggle('on', i % 5 < n)); if (n === 0) { root.classList.add('go'); if (driving()) say('Rijden maar!'); } },
@@ -70,8 +69,22 @@ async function open() {
 if (document.readyState === 'complete') open(); else addEventListener('load', open);
 
 // Scrollen: eerst stijgt de camera op, daarna volgen het figuur en het rondje bovenaan
-const act = $('.act'), figure = $('.act .figuur'), steps = $$('.act li'), dot = $('.mini circle'), mini = $('.mini .done'), whole = mini.getTotalLength(); let shownPose = -1;
+const act = $('.act'), film = $('.rig canvas'), steps = $$('.act li'), dot = $('.mini circle'), mini = $('.mini .done'), whole = mini.getTotalLength(); let shownPose = -1;
 mini.style.strokeDasharray = whole;
+
+// De front lever: 61 beelden, geladen net voor je er bent
+const SHOTS = 61, shots = [], pen = film.getContext('2d'); let wanted = 0, drawn = -1;
+function show(v) {
+  wanted = Math.round((v / 3) * (SHOTS - 1)); let best = -1; film.style.transform = `scale(${1 + 0.32 * Math.min(1, v)})`;
+  shots.forEach((s, i) => { if (s.ready && (best < 0 || Math.abs(i - wanted) < Math.abs(best - wanted))) best = i; });
+  if (best >= 0 && best !== drawn) { drawn = best; pen.clearRect(0, 0, film.width, film.height); pen.drawImage(shots[best], 0, 0); }
+}
+function fetchShots() {
+  // Eerst een paar houdingen verspreid over de beweging, dan de rest ertussen
+  const order = [...Array(SHOTS).keys()].sort((a, b) => (a % 10 !== 0) - (b % 10 !== 0) || a - b);
+  for (const i of calm ? [SHOTS - 1] : order) { const s = new Image(); shots[i] = s; s.src = `images/lever/${String(i).padStart(2, '0')}.webp`; s.decode().then(() => { s.ready = true; show(Math.max(0, shownPose)); }).catch(() => {}); }
+}
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); fetchShots(); } }, { rootMargin: '250% 0px' }).observe(act);
 function measure() { world?.resize(); }
 function paint() {
   const y = scrollY, h = innerHeight, max = root.scrollHeight - h, part = clamp(y / max), at = mini.getPointAtLength(part * whole);
@@ -79,7 +92,7 @@ function paint() {
   const rise = clamp((y - h * 0.12) / (hero.offsetHeight - h * 1.35)); root.style.setProperty('--rise', rise.toFixed(3)); root.classList.toggle('above', rise > 0.82);
   if (world && !driving()) { world.scroll(rise); if (calm) world.draw(0.001); }
   const box = act.getBoundingClientRect(), p = clamp(-box.top / (box.height - h)), v = calm ? 3 : clamp((p - 0.06) / 0.8) * 3;
-  if (Math.abs(v - shownPose) > 0.004) { shownPose = v; pose(figure, v); steps.forEach((s, i) => s.classList.toggle('now', i === Math.round(v))); }
+  if (Math.abs(v - shownPose) > 0.004) { shownPose = v; show(v); steps.forEach((s, i) => s.classList.toggle('now', i === Math.round(v))); }
 }
 function pinned() {
   if (world && root.classList.contains('above') && !driving()) pins.forEach((a, i) => { const [x, y] = world.spot(i); a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; a.classList.toggle('left', x > innerWidth - 150); });
@@ -115,7 +128,3 @@ for (const b of $$('.pad button')) {
   const k = b.dataset.k, on = (v) => (e) => { e.preventDefault(); if (world) { world.input[k] = v; world.input.gas = world.input.brake ? 0 : 1; } };
   b.addEventListener('pointerdown', on(1)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, on(0)); b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-
-// Aan de finish: hoelang deed je over deze pagina?
-const visit = performance.now(), finish = $('.lap');
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { finish.textContent = `Je bent aan de finish. Je deed er ${time((performance.now() - visit) / 1000)} over.`; o.disconnect(); } }, { threshold: 0.6 }).observe($('#contact'));
