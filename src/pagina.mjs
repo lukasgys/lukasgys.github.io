@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { points } from './track.js';
 
-const F = 'https://www.figma.com/design/', L = `${F}humpluMSmWidmJHkqiQh7j?node-id=`, G = 'https://github.com/r1075032/', W = 'https://r1075032.github.io/';
+const F = 'https://www.figma.com/design/', L = `${F}humpluMSmWidmJHkqiQh7j?node-id=`, G = 'https://github.com/lukasgys/', W = 'https://lukasgys.github.io/';
 const panels = [
   { id: 'summerbody', name: 'Summer Body', bg: '#0d2c3d', on: '#ffffff', site: 'Summerbody', figma: `${F}po4GE6iprBtqD2gnZKXT7f`, gsm: 'Summer Body toont dat je level 4 haalde en doet de nieuwe oefening voor',
     text: ['Een app om thuis te trainen zonder materiaal. Je kiest hoeveel tijd je hebt en een figuur doet elke oefening voor. Word je sterker, dan worden de oefeningen zwaarder.', 'Mijn eerste versie werkte niet goed: de pagina bleef leeg en je voortgang was telkens weg. Nu werkt de app ook zonder internet en in drie talen.'], did: ['UX', 'UI', 'frontend'], tech: 'React, TypeScript, Vite en Capacitor' },
@@ -100,7 +100,7 @@ writeFileSync('index.html', `<!DOCTYPE html>
 <section class="act" id="over"><div class="hold"><div class="wrap two"><div class="say"><h2>Front lever</h2><p>In mijn vrije tijd doe ik aan calisthenics. Dat is trainen met je eigen lichaamsgewicht. Zo bouw je een front lever op:</p><ol><li>Hangen</li><li>Knieën ingetrokken</li><li>Eén been gestrekt</li><li>Front lever</li></ol></div>
 <div class="rig"><canvas width="900" height="810" role="img" aria-label="Een atleet gaat van hangen aan een stang naar een front lever"></canvas><noscript><img src="images/lever/60.webp" alt="Een atleet houdt een front lever" width="900" height="810"></noscript></div></div></div></section>
 <section class="me"><div class="wrap two"><img src="images/lukas.webp" alt="Lukas Gys" width="720" height="720" loading="lazy"><div><h2>Over mij</h2><p>Ik ben Lukas. Ik studeer Digital Experience Design aan Thomas More in Mechelen.</p><p>In mijn vrije tijd doe ik aan calisthenics. Af en toe ga ik karten en ik kijk graag naar F1.</p><p>Omdat ik zelf veel train, heb ik ook een app gemaakt om thuis te trainen: Summer Body.</p><button class="btn drive" type="button">Rij een ronde</button></div></div></section>
-<section class="contact" id="contact"><img class="photo" src="images/kart.webp" alt="" width="1920" height="1080" loading="lazy"><div class="wrap"><h2>Contact</h2><p>Heb je een vraag of wil je samenwerken? Stuur me een mail.</p><p class="acts"><a class="btn" href="mailto:lukas.gys@hotmail.com">lukas.gys@hotmail.com</a><a class="btn second" href="https://github.com/r1075032">Mijn code op GitHub</a></p></div></section>
+<section class="contact" id="contact"><img class="photo" src="images/kart.webp" alt="" width="1920" height="1080" loading="lazy"><div class="wrap"><h2>Contact</h2><p>Heb je een vraag of wil je samenwerken? Stuur me een mail.</p><p class="acts"><a class="btn" href="mailto:lukas.gys@hotmail.com">lukas.gys@hotmail.com</a><a class="btn second" href="https://github.com/lukasgys">Mijn code op GitHub</a></p></div></section>
 <footer><div class="wrap">Lukas Gys, 2026</div></footer>
 </div>
 </main>

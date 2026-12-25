@@ -2,7 +2,7 @@
 
 Mijn portfolio, met een kartcircuit in 3D. Scroll tot je boven het circuit hangt, kies een project langs de baan of rij zelf een ronde.
 
-- **Live:** https://r1075032.github.io/
+- **Live:** https://lukasgys.github.io/
 - **Ontwerpen en wireframes:** [Figma](https://www.figma.com/design/humpluMSmWidmJHkqiQh7j)
 - **Presentatie:** [Figma Slides](https://www.figma.com/slides/pGMprpRCAy1x8rZMBgTjD9)
 
