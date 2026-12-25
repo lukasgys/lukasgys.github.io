@@ -114,6 +114,7 @@ h1 span { display: block; width: max-content; }
 .duo { position: relative; padding-right: 9%; padding-bottom: 7%; }
 .duo img { border-radius: 0.9rem; box-shadow: 0 1.6rem 3.4rem #0008; }
 .duo .gsm { position: absolute; right: 0; bottom: 0; width: 24%; border: 0.35rem solid #05080f; border-radius: 1.4rem; box-shadow: 0 1.4rem 3rem #0009; }
+.los { display: block; width: auto; max-width: 100%; max-height: 74vh; margin: 0 auto; filter: drop-shadow(0 1.6rem 1.8rem #0007); }
 .more { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; padding-block: 6rem; }
 .stack { padding-bottom: 0; }
 .more img { border-radius: 0.8rem; margin-bottom: 1.2rem; }

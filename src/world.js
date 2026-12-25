@@ -10,7 +10,7 @@ import { points, point, nearest, clear, wrap, N, STEP, WIDTH } from './track.js'
 const C = { night: '#0a1128', haze: '#0e1630', red: '#c8102e', yellow: '#f7b500', navy: '#0d1a3a', white: '#e8ebf2', steel: '#8d949f' };
 const { lerp, clamp, damp } = MathUtils;
 const ease = (t) => t * t * (3 - 2 * t);
-const START = 40, PLACES = [150, 330, 500, 640, 800], SIZE = 2.05, half = WIDTH / 2;
+const START = 40, PLACES = [90, 150, 330, 500, 640, 800], SIZE = 2.05, half = WIDTH / 2;
 const mat = (color, roughness = 0.7, metalness = 0, extra) => new MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
 function box(w, h, d, material, x = 0, y = 0, z = 0) { const m = new Mesh(new BoxGeometry(w, h, d), material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
